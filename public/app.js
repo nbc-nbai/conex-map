@@ -2,11 +2,11 @@
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>n.toLocaleString('en-US');
-const ORDER=['S','B','D','M','V'];
-const T={S:'Sellers and rental',B:'Modular builders',D:'Depots and repair',M:'Modify containers',V:'Moving and storage'};
-const EM={S:'🏷️',B:'🏗️',D:'🏭',M:'🔧',V:'🚚'};
-const T1={S:'Container seller or rental',B:'Modular builder',D:'Depot or repair yard',M:'Container modifier',V:'Moving and storage containers'};
-const RGB={S:[38,118,220],B:[240,172,0],M:[232,62,28],D:[10,160,118],V:[120,136,143]};
+const ORDER=['S','B','D','M','A','V'];
+const T={S:'Sellers and rental',B:'Modular builders',D:'Depots and repair',M:'Modify containers',A:'Architects and engineers',V:'Moving and storage'};
+const EM={S:'🏷️',B:'🏗️',D:'🏭',M:'🔧',A:'📐',V:'🚚'};
+const T1={S:'Container seller or rental',B:'Modular builder',D:'Depot or repair yard',M:'Container modifier',A:'Architect or engineer',V:'Moving and storage containers'};
+const RGB={S:[38,118,220],B:[240,172,0],M:[232,62,28],D:[10,160,118],A:[124,77,204],V:[120,136,143]};
 const NAMES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',PR:'Puerto Rico',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',GU:'Guam',AB:'Alberta',BC:'British Columbia',MB:'Manitoba',NB:'New Brunswick',NL:'Newfoundland',NS:'Nova Scotia',ON:'Ontario',PE:'Prince Edward Island',QC:'Quebec',SK:'Saskatchewan'};
 const GAPR=75,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const S={types:new Set(ORDER),st:'',q:'',src:'',rad:100,c:null,cn:'',bad:false,mode:'stacks',sel:null};
@@ -18,7 +18,7 @@ const col=c=>S.types.size===1&&S.types.has('M')?'M':c.t;
 const place=l=>[l.c,l.s].filter(Boolean).join(', ');
 const cities=c=>c.cities;
 
-function within(ll,r,list=D){const n={S:0,B:0,D:0,M:0,V:0,all:0};for(const c of list)if(c.G.some(l=>miles(ll,l.ll)<=r)){if(c.t!=='M')n[c.t]++;if(c.k)n.M++;n.all++}return n}
+function within(ll,r,list=D){const n={S:0,B:0,D:0,M:0,A:0,V:0,all:0};for(const c of list)if(c.G.some(l=>miles(ll,l.ll)<=r)){if(c.t!=='M')n[c.t]++;if(c.k)n.M++;n.all++}return n}
 function findNear(v){
   v=v.trim().toLowerCase();if(!v)return null;
   if(/^\d+$/.test(v)){if(v.length<5)return null;const z=Z[v.slice(0,3)];return z?{ll:z,n:'ZIP '+v}:undefined}
@@ -58,7 +58,7 @@ function bars(){
 const li=(c,right,sub)=>`<li><button class="li" data-id="${esc(c.id)}" style="--c:var(--${col(c)})"><i></i><b>${esc(c.n)}</b><em>${right}</em><small>${sub}</small></button></li>`;
 const nets=()=>hits.filter(c=>c.cities>=3).sort((a,b)=>b.cities-a.cities);
 function panel(){
-  if(S.mode==='watch')return wpanel();if(S.mode==='flow')return fpanel();
+  if(S.mode==='proj')return ppanel();  if(S.mode==='watch')return wpanel();if(S.mode==='flow')return fpanel();
   let h='',a='',b='';
   if(S.mode==='nets'){const N=nets();a=`${N.length} multi-city networks`;b='Companies listed in three or more cities';
     h=N.map(c=>li(c,`<strong>${c.cities}</strong> cities`,T1[c.t])).join('')}
@@ -115,7 +115,7 @@ function tick(t){
   if(drop&&t>drop.t+(drop.fall?3100:drop.ms))drop=null;
   if(sweep&&t>sweep+2600)sweep=null;
   since=t;draw(true);
-  if(drop||sweep||S.sel||S.mode==='nets'||S.mode==='gaps'||S.mode==='watch'||S.mode==='flow'||S.c)requestAnimationFrame(tick);else{running=false;draw()}
+  if(drop||sweep||S.sel||S.mode==='nets'||S.mode==='gaps'||S.mode==='watch'||S.mode==='flow'||S.c||psel)requestAnimationFrame(tick);else{running=false;draw()}
 }
 document.addEventListener('visibilitychange',()=>wake());
 const box=(d,i)=>{ // where a container is right now: falling from the sky, rising with a filter, or at rest
@@ -153,7 +153,7 @@ function draw(anim){
   if(S.c&&!calm)L.push(...rings('ce',[S.c],[255,75,43],20));
   if(sel&&sel.G.length&&!calm)L.push(...rings('sp',sel.G.map(l=>l.ll),K.ink,24,1700));
   if(sel&&sel.G.length)L.push(new ScatterplotLayer({id:'sel',data:sel.G,getPosition:l=>l.ll,getRadius:1e3,radiusMinPixels:11,radiusMaxPixels:18,filled:false,stroked:true,getLineColor:K.ink,lineWidthMinPixels:2}));
-  if(mode==='watch')L.push(...wlayers());if(mode==='flow')L.push(...flayers(u));
+  if(mode==='watch')L.push(...wlayers());if(mode==='flow')L.push(...flayers(u));if(mode==='proj')L.push(...players(u));
   L.push(new TextLayer({id:'names',data:mode==='flow'?(size().width>620?PORTS:PORTS.filter(p=>/^(Los A|New Y|Houston|Savannah|Vancouver)/.test(p.n))):M.filter(m=>z>=5.5||m.big&&(size().width>620||z>=4.5)),getPosition:d=>d.ll,getText:d=>d.n,getSize:z>=5.5?16:15,getColor:[...K.ink,sel?170:255],fontFamily:'Barlow',fontWeight:600,characterSet:'auto',fontSettings:{sdf:true,radius:12,buffer:6},outlineWidth:3,outlineColor:[...K.halo,255],getPixelOffset:d=>size().width<=620&&d.teu?({'Los Angeles':[34,24],'New York and New Jersey':[-62,24],Savannah:[-10,26],Vancouver:[24,-20]}[d.n]||[0,26]):d.off||[0,17],parameters:{depthCompare:'always'},updateTriggers:{getPixelOffset:mode==='flow',getSize:z>=5.5}}));
   dk.setProps({layers:L});if(!anim)wake();
 }
@@ -227,6 +227,34 @@ function gate(msg='',next=null){
   $('kf').onsubmit=async e=>{e.preventDefault();const v=$('k').value.trim(),k=(v.match(/k=([\w-]{20,})/)||[,v])[1];$('km').textContent='Checking';try{await unlock(k);el.hidden=true;next?next():mode('watch')}catch(x){$('km').textContent=x.message}};
 }
 async function lookout(){if(W.length)return mode('watch');const k=mem.get();if(!k)return gate();try{await unlock(k);mode('watch')}catch(x){if(/key/.test(x.message))mem.set('');gate(x.message)}}
+/* Projects: finished container and modular buildings, placed by city and joined to the companies behind them */
+let J=[],JH=[],psel=null;
+const JK={C:'Container project',M:'Modular project'},JC={C:RGB.M,M:RGB.B},team=j=>j.by.map(b=>({...b,o:D.find(c=>c.id===b.id)}));
+function did(c){const L=J.filter(j=>j.by.some(b=>b.id===c.id));return L.length?`<section><h2>Projects</h2><div class="go">${L.map(j=>`<button data-j="${j.id}">${esc(j.n)}, ${esc(place(j))}</button>`).join('')}</div></section>`:''}
+function pfilter(){const q=S.q.toLowerCase().split(/\s+/).filter(Boolean);JH=J.filter(j=>{const h=[j.n,j.c,j.s,NAMES[j.s],j.use,JK[j.k],...j.by.map(b=>b.n)].join(' ').toLowerCase();return(!S.st||j.s===S.st)&&(!S.c||miles(S.c,j.ll)<=S.rad)&&q.every(w=>h.includes(w))}).sort((a,b)=>a.n.localeCompare(b.n))}
+function ppanel(){
+  pfilter();const n=JH.filter(j=>j.k==='C').length;
+  $('rh').innerHTML=`<b>${JH.length} ${JH.length===1?'project':'projects'}</b><span>${n} container, ${JH.length-n} modular</span>`;
+  $('list').innerHTML=JH.map(j=>`<li><button class="li${psel===j?' now':''}" data-j="${j.id}" style="--c:var(--${j.k==='C'?'M':'B'})"><i></i><b>${esc(j.n)}</b><em>${j.b?`<strong>${j.b}</strong> ${j.k==='C'?j.b===1?'container':'containers':'modules'}`:''}</em><small>${esc(place(j))} · ${esc(j.use)}</small></button></li>`).join('')||'<li class="none">🤷 No projects match. Clear a filter or widen the distance.</li>';
+  document.querySelectorAll('.list .li').forEach((e,i)=>i<16?e.style.setProperty('--i',i):e.style.animation='none');
+  $('cap').innerHTML=psel?`<b>${esc(psel.n)}</b><span>${team(psel).some(b=>b.o?.G[0]&&miles(b.o.G[0].ll,psel.ll)>5)?'Lines run to the companies behind it.':team(psel).some(b=>b.o)?'The company behind it is in the same area.':esc(psel.use)+', '+esc(place(psel))}</span>`:'<b>What has been built</b><span>Taller stacks used more boxes. Red is containers, yellow is modular. Placed by city, not by address.</span>';
+}
+function popen(id,move=true){
+  stopTour();const j=J.find(j=>j.id===id);if(!j)return;S.sel=null;history.replaceState(null,'',location.pathname);psel=j;const el=$('card');el.style.setProperty('--c',`var(--${j.k==='C'?'M':'B'})`);
+  el.innerHTML=`<header><button id="back">Back</button><h2 tabindex="-1" id="ct">${esc(j.n)}</h2><p>${JK[j.k]}, ${esc(place(j))}</p></header><section>${[['What it is',j.use],[j.k==='C'?'Containers used':'Modules used',j.b],['Finished',j.f]].filter(x=>x[1]).map(([a,b])=>`<h2>${a}</h2><p style="margin:0">${esc(b)}</p>`).join('')}
+  ${team(j).map(b=>`<h2>${esc(b.r)}</h2>${b.o?`<div class="go"><button data-co="${esc(b.id)}">${esc(b.o.n)}</button></div>`:`<p style="margin:0">${esc(b.n)}</p>`}`).join('')}
+  <h2>Source</h2><p style="margin:0"><a href="${esc(j.src)}" target="_blank" rel="noopener noreferrer">${esc(new URL(j.src).hostname.replace('www.',''))}</a></p><p class="note">Shown by city, not at its street address.</p></section>`;
+  el.hidden=false;el.scrollTop=0;$('back').onclick=()=>{psel=null;el.hidden=true;ppanel();refit();draw()};el.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>open(b.dataset.co));
+  ppanel();draw();if(move)fit([j.ll,...team(j).flatMap(b=>b.o?.G[0]?[b.o.G[0].ll]:[])],8);$('ct').focus({preventScroll:true});wake();
+}
+function players(u){
+  const put=[],B=[],gap=46e3*u;for(const j of JH){const mx=111320*Math.cos(j.ll[1]*Math.PI/180);let x,y,i=0;do{const a=i*2.4,r=i?gap*.62*Math.sqrt(i):0;x=j.ll[0]+Math.cos(a)*r/mx;y=j.ll[1]+Math.sin(a)*r/110540;i++}while(i<90&&put.some(p=>Math.hypot((p[0]-x)*mx,(p[1]-y)*110540)<gap));put.push([x,y]);
+    const n=Math.max(1,Math.min(9,Math.round(Math.sqrt(j.b||4))));for(let f=0;f<n;f++)B.push({j,p:[x,y,f*13e3*u],f})}
+  const A=psel?team(psel).filter(b=>b.o?.G[0]&&miles(b.o.G[0].ll,psel.ll)>5).map(b=>({a:b.o.G[0].ll,b:psel.ll,c:RGB[b.o.t],m:miles(b.o.G[0].ll,psel.ll)})):[],o=[];
+  o.push(new ColumnLayer({id:'pj',data:B,diskResolution:4,vertices:[[1,.5],[-1,.5],[-1,-.5],[1,-.5]],radius:19e3*u,extruded:true,pickable:true,autoHighlight:true,highlightColor:[...K.ink,150],getPosition:d=>d.p,getElevation:12e3*u,getFillColor:d=>{const c=JC[d.j.k],s=d.f%2?.8:1;return psel&&d.j!==psel?[...c.map(v=>v*.25+K.dim),255]:c.map(v=>v*s)},material:{ambient:.62,diffuse:.6,shininess:12,specularColor:[25,25,25]},updateTriggers:{getFillColor:[psel?.id,K.dim],getPosition:u,getElevation:u}}));
+  if(A.length){o.push(new ArcLayer({id:'pa',data:A,getSourcePosition:d=>d.a,getTargetPosition:d=>d.b,getSourceColor:d=>d.c,getTargetColor:d=>d.c,getWidth:3.2,getHeight:.45}));
+    if(!calm)o.push(new ScatterplotLayer({id:'pf',data:A,getPosition:(d,{index})=>pulse(d,index,since),getRadius:1,radiusUnits:'pixels',radiusScale:4.5,billboard:true,getFillColor:[...K.ink,255],updateTriggers:{getPosition:since}}))}
+  return o}
 const size=()=>{const r=$('map').getBoundingClientRect();return{width:r.width,height:r.height}};
 function fly(v,ms=1400){vs={...vs,...v};dk?.setProps({initialViewState:{...vs,...(calm?{}:{transitionDuration:ms,transitionInterpolator:new FlyToInterpolator({speed:2})}),_:Math.random()}});draw()}
 function fit(L,max=9,pad=70){
@@ -244,18 +272,18 @@ function profile(c){
   const look=[a('https://www.google.com/search?q='+e(`${c.n} ${where} reviews`),'⭐ Google reviews','reviews'),a(`https://www.bbb.org/search?find_text=${e(c.n)}${where?'&find_loc='+e(where):''}`,'🛡️ BBB','reviews'),ok(x.li)?'':a('https://www.linkedin.com/search/results/companies/?keywords='+e(c.n),'💼 LinkedIn','profile'),ok(x.fb)?'':a('https://www.facebook.com/search/pages/?q='+e(c.n),'👍 Facebook','profile')].join('');
   return `<section class="pf">${real?`<h2>Their pages</h2><div class="go">${real}</div>`:''}<h2>Look them up</h2><div class="go">${look}</div><p class="note">These open a search for the company name, so check that the result is the right company.</p></section>`}
 function open(id,move=true){stopTour();
-  const c=D.find(c=>c.id===id);if(!c)return;S.sel=c;track('company',c.n);const w=/^[a-z0-9.-]+$/i.test(c.w||'')?c.w:'',o=c.G[0],n=o&&within(o.ll,50,D.filter(x=>x!==c)),el=$('card');
+  const c=D.find(c=>c.id===id);if(!c)return;S.sel=c;psel=null;track('company',c.n);const w=/^[a-z0-9.-]+$/i.test(c.w||'')?c.w:'',o=c.G[0],n=o&&within(o.ll,50,D.filter(x=>x!==c)),el=$('card');
   const gm=l=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([c.n,l.a,l.c,l.s,l.z].filter(Boolean).join(' '));
   el.style.setProperty('--c',`var(--${c.t})`);
   el.innerHTML=`<header><button id="back">Back</button><h2 tabindex="-1" id="ct">${esc(c.n)}</h2><p>${T1[c.t]}${c.k&&c.t!=='M'?', also modifies containers':''}</p></header>
   <div class="go">${c.p?`<a href="tel:${esc(c.p.replace(/[^\d+]/g,''))}">${esc(c.p)}</a>`:''}${w?`<a href="https://${esc(w)}" target="_blank" rel="noopener noreferrer">${esc(w)}</a>`:''}<button id="copy">Copy link</button>${mem.get()?'<button id="off">Take off the map</button>':''}</div>
   ${c.f?`<p class="fl">${esc(c.f)}</p>`:''}
-  ${profile(c)}
+  ${did(c)}${profile(c)}
   ${n?`<section><h2>Also within 50 miles of ${esc(o.c)}</h2><div class="near">${['S','B','D','M'].map(t=>`<div style="--c:var(--${t})"><b>${n[t]}</b><span>${{S:'sellers',B:'modular',D:'depots',M:'modifiers'}[t]}</span></div>`).join('')}</div></section>`:''}
   <section><h2>${c.L.length>1?`${c.L.length} listed addresses`:'Address'}</h2><ul class="locs">${c.L.map(l=>`<li>${esc(l.a||'Street address not listed')}<br>${esc(place(l))} ${esc(l.z)}<br>${l.p&&l.p!==c.p?esc(l.p)+' · ':''}<a href="${esc(gm(l))}" target="_blank" rel="noopener noreferrer">Google Maps</a></li>`).join('')||`<li>${c.s?esc(NAMES[c.s]||c.s)+'. No address listed':'Not listed. Check the website'}</li>`}</ul>
   ${/^https?:\/\/[^/]/i.test(c.ev||'')?`<h2>${c.k?'Why we say they modify':'Where we found them'}</h2><p style="margin:0"><a href="${esc(c.ev)}" target="_blank" rel="noopener noreferrer">${/npsa/.test(c.ev)?'NPSA listing mentions modification':esc(new URL(c.ev).hostname.replace('www.',''))}</a></p>`:''}
   <h2>Found in</h2><p style="margin:0">${esc(c.q.join(', '))}</p></section>`;
-  el.hidden=false;el.scrollTop=0;$('back').onclick=close;if($('off'))$('off').onclick=e=>takeOff(c.id,e.target);
+  el.hidden=false;el.scrollTop=0;$('back').onclick=close;el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const j=b.dataset.j;if(S.mode!=='proj')mode('proj');popen(j)});if($('off'))$('off').onclick=e=>takeOff(c.id,e.target);
   $('copy').onclick=async e=>{try{await navigator.clipboard.writeText(location.origin+'/#'+c.id);e.target.textContent='Copied'}catch{e.target.textContent='Copy failed'}};
   history.replaceState(null,'','#'+c.id);draw();if(move&&c.G.length)fit(c.G.map(l=>l.ll),7.5);$('ct').focus({preventScroll:true});
 }
@@ -269,10 +297,10 @@ function csv(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='conex-map.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 function tip({object:o,layer}){
-  if(!o||!layer)return null;if(layer.id==='wd')return{html:`<b>${esc(o.site)}</b>${esc(RN[o.rating]||'')}`,className:'tip',style:{background:K.tip[0],color:K.tip[1],padding:'9px 13px',font:'500 16px/1.35 Barlow,sans-serif'}};const c=o.c,h=layer.id==='ports'?`<b>${esc(o.n)}</b>${fmt(o.teu)} TEU in 2025`:layer.id==='rail'?`<b>${esc(o.n)}</b>${esc(o.r)}`:layer.id==='gaps'?`<b>${esc(o.m.n)}, ${esc(o.m.s)}</b>${o.n.S} sellers, ${o.n.D} depots, ${o.n.M} modifiers`:c&&c.n?`<b>${esc(c.n)}</b>${T1[c.t]}<br>${esc(place(o.l))}`:'';
+  if(!o||!layer)return null;if(layer.id==='wd')return{html:`<b>${esc(o.site)}</b>${esc(RN[o.rating]||'')}`,className:'tip',style:{background:K.tip[0],color:K.tip[1],padding:'9px 13px',font:'500 16px/1.35 Barlow,sans-serif'}};const c=o.c,h=layer.id==='pj'?`<b>${esc(o.j.n)}</b>${esc(o.j.use)}<br>${esc(place(o.j))}`:layer.id==='ports'?`<b>${esc(o.n)}</b>${fmt(o.teu)} TEU in 2025`:layer.id==='rail'?`<b>${esc(o.n)}</b>${esc(o.r)}`:layer.id==='gaps'?`<b>${esc(o.m.n)}, ${esc(o.m.s)}</b>${o.n.S} sellers, ${o.n.D} depots, ${o.n.M} modifiers`:c&&c.n?`<b>${esc(c.n)}</b>${T1[c.t]}<br>${esc(place(o.l))}`:'';
   return h?{html:h,className:'tip',style:{background:K.tip[0],color:K.tip[1],padding:'9px 13px',font:'500 16px/1.35 Barlow,sans-serif',maxWidth:'260px'}}:null;
 }
-function mode(m){stopTour();if(m!==S.mode&&VN[m])track('view',m);const was=S.mode;lane=null;S.mode=m;spot=null;spot0=now();since=spot0;if(m==='flow'){S.c=null;S.bad=false;$('near').value=''}document.body.classList.toggle('flowing',m==='flow');shut();wsel=null;$('card').hidden=true;shown=80;if(m==='watch'){S.c=null;S.bad=false;$('near').value=''}document.body.classList.toggle('watching',m==='watch');filter();if(m==='gaps')drop=calm?null:{t:now(),ms:1700,fall:false};document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));slide();
+function mode(m){stopTour();if(m!==S.mode&&VN[m])track('view',m);const was=S.mode;lane=null;S.mode=m;spot=null;spot0=now();since=spot0;if(m==='flow'){S.c=null;S.bad=false;$('near').value=''}document.body.classList.toggle('flowing',m==='flow');shut();wsel=psel=null;$('card').hidden=true;shown=80;document.body.classList.toggle('projecting',m==='proj');if(m==='watch'){S.c=null;S.bad=false;$('near').value=''}document.body.classList.toggle('watching',m==='watch');filter();if(m==='gaps')drop=calm?null:{t:now(),ms:1700,fall:false};document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));slide();
   if(was==='flow'&&m!=='flow'&&m!=='watch')setTimeout(()=>S.mode===m&&home(),950);
   const flat=m==='points'||m==='watch';$('tilt').textContent=flat?'2D':'3D';panel();$('list').scrollTop=0;fly({pitch:flat?0:48,bearing:flat?0:-8},900)}
 
@@ -354,7 +382,7 @@ async function asks(){
 /* One short welcome on the first visit */
 function hello(){
   let seen='';try{seen=localStorage.getItem('cm_hi')}catch{}if(seen||location.hash.length>1)return;const d=$('hi');
-  d.innerHTML=`<h2 id="hih">👋 Welcome to Conex Map</h2><p>See who sells, builds, stores and modifies containers across the US and Canada.</p><ul><li><span>🔎</span>Search a company, city or state</li><li><span>📍</span>Type a ZIP to see who is nearby</li><li><span>📦</span>Pick any box to see who it is</li><li><span>🚢</span>Open Movement to see how containers travel</li></ul><button class="btn go1" id="hio">Explore the map</button>`;
+  d.innerHTML=`<h2 id="hih">👋 Welcome to Conex Map</h2><p>See who sells, builds, designs, stores and modifies containers across the US and Canada.</p><ul><li><span>🔎</span>Search a company, city or state</li><li><span>📍</span>Type a ZIP to see who is nearby</li><li><span>📦</span>Pick any box to see who it is</li><li><span>🏙️</span>Open Projects to see what has been built</li><li><span>🚢</span>Open Movement to see how containers travel</li></ul><button class="btn go1" id="hio">Explore the map</button>`;
   const bye=()=>{d.close();try{localStorage.setItem('cm_hi','1')}catch{}};d.onclose=()=>{try{localStorage.setItem('cm_hi','1')}catch{}};d.onclick=e=>{if(e.target===d)bye()};d.showModal();$('hio').onclick=bye}
 /* Visit counts: no cookies and no IP address. A random id lasts until the tab closes */
 let TQ=[],TV=null,TS='',tt9=0;
@@ -373,7 +401,7 @@ function visit(){
   setTimeout(flush,1200);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
   document.addEventListener('click',e=>{const l=e.target.closest('#card a[href]');if(l&&S.sel)track(l.dataset.k?l.dataset.k:l.protocol==='tel:'?'phone':/google\./.test(l.hostname)?'maps':'website',S.sel.n)},true);
 }
-const VN={stacks:'Stacks',points:'Points',nets:'Networks',flow:'Movement',gaps:'Gaps'},RG=new Intl.DisplayNames(['en'],{type:'region'});
+const VN={stacks:'Stacks',points:'Points',nets:'Networks',flow:'Movement',gaps:'Gaps',proj:'Projects'},RG=new Intl.DisplayNames(['en'],{type:'region'});
 function traffic(days=30,team=false){
   const k=mem.get();if(!k)return;const el=$('card');shut();el.style.setProperty('--c','var(--M)');
   el.innerHTML=`<header><button id="back">Back</button><h2 tabindex="-1" id="ct">Traffic</h2><p>Only people with the team link see this</p></header><section><div class="row tr">${[7,30,90].map(d=>`<button class="btn" data-d="${d}" aria-pressed="${d===days}">${d} days</button>`).join('')}</div><label class="ck"><input type="checkbox" id="tm" ${team?'checked':''}> Count our own team</label><div id="td" aria-live="polite">Loading</div></section>`;
@@ -389,7 +417,7 @@ function traffic(days=30,team=false){
 }
 async function start(){visit();
   const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json()};
-  const changes=rpc('changes',{}).catch(()=>null);let data;[data,geo]=await Promise.all([get('/data.json'),get('/geo.json')]);
+  const changes=rpc('changes',{}).catch(()=>null);let data;[data,geo,J]=await Promise.all([get('/data.json'),get('/geo.json'),get('/projects.json').catch(()=>[])]);
   D=data.companies;Z=data.zip3;M=data.metros;const BIG=new Set(['Los Angeles','Phoenix','Denver','Dallas','Houston','San Antonio','Atlanta','Miami','Chicago','New York','Toronto','Calgary','Seattle','Minneapolis','Kansas City','Charlotte','Salt Lake City','New Orleans']);M.forEach(m=>{m.big=BIG.has(m.n);if(m.n==='New South Memphis')m.n='Memphis'});M=M.filter(m=>m.n!=='Meads');
   base=D;D=[...D];const more=await Promise.race([changes,new Promise(r=>setTimeout(r,2500))]);if(more)merge(more);else changes.then(m=>{if(m){merge(m);D.forEach(prep);changed()}});
   D.forEach(prep);metros();
@@ -404,8 +432,8 @@ async function start(){visit();
     dk=new Deck({parent:$('map'),style:{zIndex:0},views:new MapView({repeat:false}),initialViewState:{...vs,zoom:2.6,pitch:0,bearing:0,minZoom:2.4,maxZoom:13,maxPitch:65},controller:{touchRotate:true},getTooltip:tip,pickingRadius:4,
       getCursor:({isDragging,isHovering})=>isDragging?'grabbing':isHovering?'pointer':'crosshair',
       onViewStateChange:({viewState:v})=>{vs={longitude:v.longitude,latitude:v.latitude,zoom:v.zoom,pitch:v.pitch,bearing:v.bearing,minZoom:2.4,maxZoom:13,maxPitch:65};const z=Math.min(11,Math.max(2,Math.round(v.zoom*2)/2));if(z!==level)draw()},
-      onClick:i=>{stopTour();if(S.mode==='flow'){if(i.object&&/^(ports|rail)$/.test(i.layer.id))pickLane(i.object);return}if(i.object){if(i.layer.id==='wd')return wopen(i.object.id,false);if(i.layer.id==='gaps')return area(i.object.m.ll,i.object.m.n);if(i.object.c)return open(i.object.c.id,false)}
-        if(S.mode==='watch')return;if(i.coordinate){const near=M.map(m=>[miles(i.coordinate,m.ll),m]).sort((a,b)=>a[0]-b[0])[0];$('near').value='';area(i.coordinate.slice(0,2),near[0]<15?near[1].n:near[0]<400?`a point ${Math.round(near[0]/5)*5} miles from ${near[1].n}`:'this point')}}});
+      onClick:i=>{stopTour();if(S.mode==='flow'){if(i.object&&/^(ports|rail)$/.test(i.layer.id))pickLane(i.object);return}if(i.object){if(i.layer.id==='wd')return wopen(i.object.id,false);if(i.layer.id==='pj')return popen(i.object.j.id,false);if(i.layer.id==='gaps')return area(i.object.m.ll,i.object.m.n);if(i.object.c)return open(i.object.c.id,false)}
+        if(S.mode==='watch'||S.mode==='proj')return;if(i.coordinate){const near=M.map(m=>[miles(i.coordinate,m.ll),m]).sort((a,b)=>a[0]-b[0])[0];$('near').value='';area(i.coordinate.slice(0,2),near[0]<15?near[1].n:near[0]<400?`a point ${Math.round(near[0]/5)*5} miles from ${near[1].n}`:'this point')}}});
     home(2400);rain();first=false;slide();setTimeout(hello,calm?300:2600);
     let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!S.sel&&!S.c&&!S.st)home(300)},200)}).observe($('map'));
   }catch(e){$('cap').innerHTML='<b>The 3D map needs a newer browser</b><span>Search, filters and the list still work.</span>';dk=null;first=false;count()}
@@ -420,7 +448,7 @@ $('state').onchange=e=>{S.st=e.target.value;shut();filter();refit()};
 $('rad').onchange=e=>{S.rad=+e.target.value;filter();if(S.c)refit()};
 $('src').onchange=e=>{S.src=e.target.value;shut();filter()};
 $('types').onclick=e=>{const b=e.target.closest('.ty');if(!b)return;const t=b.dataset.t;
-  if(S.types.size===5)S.types=new Set([t]);else{S.types.has(t)?S.types.delete(t):S.types.add(t);if(!S.types.size)S.types=new Set(ORDER)}shut();filter();document.querySelector(`.ty[data-t="${t}"]`).focus()};
+  if(S.types.size===ORDER.length)S.types=new Set([t]);else{S.types.has(t)?S.types.delete(t):S.types.add(t);if(!S.types.size)S.types=new Set(ORDER)}shut();filter();document.querySelector(`.ty[data-t="${t}"]`).focus()};
 $('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.st=S.st===b.dataset.s?'':b.dataset.s;$('state').value=S.st;shut();filter();refit()};
 $('clear').onclick=()=>{Object.assign(S,{types:new Set(ORDER),st:'',q:'',src:'',c:null,bad:false});for(const i of['q','near','state','src'])$(i).value='';shut();filter();home()};
 $('traf').onclick=()=>{sheet(false);if(S.mode==='watch')mode('stacks');traffic()};$('ask').onclick=()=>{sheet(false);if(S.mode==='watch')mode('stacks');askForm()};$('scam').onclick=()=>{sheet(false);lookout()};$('add').onclick=()=>{shut();addForm()};$('fbtn').onclick=()=>sheet(true);$('fdone').onclick=()=>{sheet(false);toMap()};
@@ -430,7 +458,7 @@ $('csv').addEventListener('click',()=>track('download'));$('csv').onclick=csv;
 $('rh').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;won.has(r)?won.delete(r):won.add(r);wpanel();draw();document.querySelector(`[data-r="${r}"]`).focus()};
 let taps=0,tt;$('brand').onclick=()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1600);if(++taps===3){taps=0;lookout()}};
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.m==='watch'?lookout():mode(b.dataset.m)};
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id!=='more')toMap();if(b.id==='more'){shown+=80;const y=$('list').scrollTop;panel();$('list').scrollTop=y}else if(b.dataset.w)wopen(b.dataset.w);else if(b.dataset.p)pickLane(PORTS[b.dataset.p]);else if(b.dataset.l)pickLane(LANES[b.dataset.l]);else if(b.dataset.g){const m=gaps[b.dataset.g].m;S.c=null;fly({longitude:m.ll[0],latitude:m.ll[1],zoom:6},1200)}else open(b.dataset.id)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id!=='more')toMap();if(b.id==='more'){shown+=80;const y=$('list').scrollTop;panel();$('list').scrollTop=y}else if(b.dataset.w)wopen(b.dataset.w);else if(b.dataset.j)popen(b.dataset.j);else if(b.dataset.p)pickLane(PORTS[b.dataset.p]);else if(b.dataset.l)pickLane(LANES[b.dataset.l]);else if(b.dataset.g){const m=gaps[b.dataset.g].m;S.c=null;fly({longitude:m.ll[0],latitude:m.ll[1],zoom:6},1200)}else open(b.dataset.id)};
 $('zin').onclick=()=>fly({zoom:Math.min(13,vs.zoom+1)},350);$('zout').onclick=()=>fly({zoom:Math.max(2.4,vs.zoom-1)},350);
 $('tilt').onclick=()=>{const f=vs.pitch>5;$('tilt').textContent=f?'2D':'3D';fly({pitch:f?0:48,bearing:f?0:-8},600)};
 $('home').onclick=()=>{stopTour();home()};$('tour').onclick=()=>{if(!tour)track('tour');playTour()};for(const t of['pointerdown','click'])for(const e of document.querySelectorAll('.tour,.ctl,.scan'))e.addEventListener(t,v=>v.stopPropagation());

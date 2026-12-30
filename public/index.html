@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Conex Map</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 0 60 60'%3E%3Cpath fill='%23a8210c' d='M8 34.5 24 58 40 34.5 24 43.8Z'/%3E%3Cpath fill='%23ff8a70' d='M24 2 44 13.5 24 25 4 13.5Z'/%3E%3Cpath fill='%23ff4b2b' d='M4 13.5 24 25V46L4 34.5Z'/%3E%3Cpath fill='%23c9301a' d='M44 13.5 24 25V46L44 34.5Z'/%3E%3C/svg%3E">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="shell">
+  <header class="top">
+    <h1 class="brand" id="brand" aria-label="Conex Map"><svg class="mark" viewBox="0 0 48 60" aria-hidden="true"><path class="tip3" d="M8 34.5 24 58 40 34.5 24 43.8Z"/><path class="top3" d="M24 2 44 13.5 24 25 4 13.5Z"/><path class="lf3" d="M4 13.5 24 25V46L4 34.5Z"/><path class="rt3" d="M44 13.5 24 25V46L44 34.5Z"/><path class="rib" d="M8 19.2v14.2M12 21.5v14.2M16 23.8V38M20 26.1v14.2"/><path class="dr" d="M34 19.3v20.9M29.5 27.5v7M38.5 22.3v7"/></svg><span aria-hidden="true">Conex<b>Map</b></span></h1>
+    <div class="find"><label class="sr" for="q">Search companies</label><input id="q" type="search" placeholder="Search company, city, state or website" autocomplete="off"><kbd>/</kbd></div>
+    <button class="fbtn" id="fbtn" aria-expanded="false">Filters</button>
+    <nav class="modes" id="modes" aria-label="Map view"><i id="ink"></i>
+      <button data-m="stacks" aria-pressed="true">Stacks</button><button data-m="points" aria-pressed="false">Points</button><button data-m="nets" aria-pressed="false">Networks</button><button data-m="flow" aria-pressed="false">Movement</button><button data-m="gaps" aria-pressed="false">Gaps</button><button data-m="watch" id="lookout" aria-pressed="false" hidden>Scam list</button>
+    </nav>
+    <button class="theme" id="theme">Dark</button>
+  </header>
+  <aside class="left" aria-label="Filters">
+    <dl class="big" id="big"></dl>
+    <h2>Company type</h2>
+    <div id="types"></div>
+    <h2>Narrow it down</h2>
+    <label class="f"><span>State or province</span><select id="state"><option value="">All</option></select></label>
+    <div class="two"><label class="f"><span>Near ZIP or city</span><input id="near" autocomplete="off" placeholder="77044"></label>
+    <label class="f"><span>Within</span><select id="rad"><option value="50">50 mi</option><option value="100" selected>100 mi</option><option value="250">250 mi</option></select></label></div>
+    <label class="f"><span>Source</span><select id="src"><option value="">Any</option><option value="2+">In 2+ sources</option></select></label>
+    <div class="row"><button class="btn" id="clear">Clear</button><button class="btn" id="csv">Download</button></div>
+    <p class="note">Built from directories, not checked company by company. Positions are by ZIP or city. “Modify containers” means a company site or trade listing says so. More probably do.</p>
+    <p class="note" id="upd"></p>
+    <button class="link" id="scam">Scam list</button>
+    <button class="fdone" id="fdone">Show companies</button>
+  </aside>
+  <main class="map" id="map">
+    <p class="cap" id="cap" aria-live="polite"><b>Loading the map</b></p>
+    <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="tilt" aria-label="Switch between 3D and flat">3D</button><button id="home" aria-label="Show everything">All</button></div>
+    <button class="tour" id="tour" aria-pressed="false">Play tour</button>
+    <div class="scan" id="scan" hidden></div>
+  </main>
+  <section class="dock" aria-label="Companies by state">
+    <h2 id="dockh">Companies by main state</h2><div class="bars" id="bars"></div>
+  </section>
+  <section class="right" aria-label="Results">
+    <div class="rh" id="rh"></div><button class="btn add" id="add">Add company</button><ul class="list" id="list"></ul>
+    <article class="card" id="card" hidden></article>
+  </section>
+</div>
+<script src="/vendor/deck-9.1.14.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

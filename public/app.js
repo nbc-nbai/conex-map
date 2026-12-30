@@ -4,6 +4,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>n.toLocaleString('en-US');
 const ORDER=['S','B','D','M','V'];
 const T={S:'Sellers and rental',B:'Modular builders',D:'Depots and repair',M:'Modify containers',V:'Moving and storage'};
+const EM={S:'🏷️',B:'🏗️',D:'🏭',M:'🔧',V:'🚚'};
 const T1={S:'Container seller or rental',B:'Modular builder',D:'Depot or repair yard',M:'Container modifier',V:'Moving and storage containers'};
 const RGB={S:[38,118,220],B:[240,172,0],M:[232,62,28],D:[10,160,118],V:[120,136,143]};
 const NAMES={AL:'Alabama',AK:'Alaska',AZ:'Arizona',AR:'Arkansas',CA:'California',CO:'Colorado',CT:'Connecticut',DE:'Delaware',DC:'District of Columbia',FL:'Florida',GA:'Georgia',HI:'Hawaii',ID:'Idaho',IL:'Illinois',IN:'Indiana',IA:'Iowa',KS:'Kansas',KY:'Kentucky',LA:'Louisiana',ME:'Maine',MD:'Maryland',MA:'Massachusetts',MI:'Michigan',MN:'Minnesota',MS:'Mississippi',MO:'Missouri',MT:'Montana',NE:'Nebraska',NV:'Nevada',NH:'New Hampshire',NJ:'New Jersey',NM:'New Mexico',NY:'New York',NC:'North Carolina',ND:'North Dakota',OH:'Ohio',OK:'Oklahoma',OR:'Oregon',PA:'Pennsylvania',PR:'Puerto Rico',RI:'Rhode Island',SC:'South Carolina',SD:'South Dakota',TN:'Tennessee',TX:'Texas',UT:'Utah',VT:'Vermont',VA:'Virginia',WA:'Washington',WV:'West Virginia',WI:'Wisconsin',WY:'Wyoming',GU:'Guam',AB:'Alberta',BC:'British Columbia',MB:'Manitoba',NB:'New Brunswick',NL:'Newfoundland',NS:'Nova Scotia',ON:'Ontario',PE:'Prince Edward Island',QC:'Quebec',SK:'Saskatchewan'};
@@ -43,7 +44,7 @@ function filter(){
     const k=l.ll.join(),n=cell[k]=(cell[k]??-1)+1,a=n*2.4,r=n?.008*Math.sqrt(n):0;P.push({c,l,ll:l.ll,p:[l.ll[0]+Math.cos(a)*r*1.25,l.ll[1]+Math.sin(a)*r]})}
   shown=80;level=null;
   const n={};ORDER.forEach(t=>n[t]=base.filter(c=>t==='M'?c.k:c.t===t).length);const mx=Math.max(1,...Object.values(n));
-  $('types').innerHTML=ORDER.map(t=>`<button class="ty" data-t="${t}" aria-pressed="${S.types.has(t)}" style="--c:var(--${t})"><span>${T[t]}</span><b>${fmt(n[t])}</b><span><i style="width:${n[t]/mx*100}%"></i></span></button>`).join('');
+  $('types').innerHTML=ORDER.map(t=>`<button class="ty" data-t="${t}" aria-pressed="${S.types.has(t)}" style="--c:var(--${t})"><span>${EM[t]} ${T[t]}</span><b>${fmt(n[t])}</b><span><i style="width:${n[t]/mx*100}%"></i></span></button>`).join('');
   $('big').innerHTML=[['Companies',hits.length],['Locations',P.length],['Modify containers',hits.filter(c=>c.k).length]].map(([a,b])=>`<div><dt>${a}</dt><dd data-n="${b}">0</dd></div>`).join('');
   $('fdone').textContent=`Show ${fmt(hits.length)} ${hits.length===1?'company':'companies'}`;bars();panel();scan();count();rise(first?0:420);draw();
 }
@@ -66,7 +67,7 @@ function panel(){
   else{a=S.bad?'Place not found':`${fmt(hits.length)} ${hits.length===1?'company':'companies'}`;b=S.bad?'Try a five-digit ZIP, or add the state, like Houston, TX':S.c?`Within ${S.rad} miles of ${S.cn}`:S.st?NAMES[S.st]:'US and Canada';
     h=hits.slice(0,shown).map(c=>li(c,c.d!=null&&S.c?'About '+Math.max(5,Math.round(c.d/5)*5)+' mi':c.cities>1?c.cities+' cities':'',esc(place(S.c&&c.near||c.L[0]||{c:c.c,s:c.s})||'Location not listed')+' · '+T1[c.t]+(c.k&&c.t!=='M'?', also modifies':'')+(c.u?' · Not confirmed':''))).join('')+(hits.length>shown?`<li class="more"><button class="btn" id="more">Show more</button></li>`:'')}
   $('rh').innerHTML=`<b>${esc(a)}</b><span>${esc(b)}</span>`;
-  $('list').innerHTML=h||'<li class="none">Nothing matches. Clear a filter or widen the distance.</li>';
+  $('list').innerHTML=h||'<li class="none">🤷 Nothing matches. Clear a filter or widen the distance.</li>';
   document.querySelectorAll('.list .li').forEach((e,i)=>i<16?e.style.setProperty('--i',i):e.style.animation='none');
   const off=hits.filter(c=>!c.G.length).length,cap={
     stacks:['Every box is one location',`Boxes stack where companies crowd together. Zoom in to break the stacks apart.`],
@@ -101,7 +102,7 @@ let boxes=[],spot=null,spot0=0,first=true,drop=null,sweep=null,since=0,running=f
 const SKIN={light:{far:[240,243,243],farL:[190,201,204],land:[255,255,255],line:[170,184,188],pick:[255,226,214],grat:[20,50,60,16],dull:[134,150,155],ink:[20,34,38],halo:[255,255,255],dim:176,tip:['#14201f','#fff']},dark:{far:[43,54,59],farL:[78,93,99],land:[58,71,77],line:[108,126,133],pick:[112,68,56],grat:[255,255,255,14],dull:[140,156,162],ink:[255,255,255],halo:[24,32,36],dim:52,tip:['#fff','#14201f']}};
 let K=SKIN[document.documentElement.dataset.theme]||SKIN.light;
 function skin(t,keep){document.documentElement.dataset.theme=t;K=SKIN[t];if(keep)try{localStorage.setItem('cm_theme',t)}catch{}
-  $('theme').textContent=t==='dark'?'Light':'Dark';$('theme').setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} mode`);if(dk){hold=true;dk.setProps({layers:[]});setTimeout(()=>{hold=false;draw()},90)}}
+  $('theme').textContent=t==='dark'?'☀️ Light':'🌙 Dark';$('theme').setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} mode`);if(dk){hold=true;dk.setProps({layers:[]});setTimeout(()=>{hold=false;draw()},90)}}
 let hold=false;
 const phone=()=>matchMedia('(max-width:900px)').matches,toMap=()=>{if(phone())$('map').scrollIntoView({block:'start',behavior:calm?'auto':'smooth'})};
 function sheet(on){document.body.classList.toggle('filters',on);$('fbtn').setAttribute('aria-expanded',on);if(on)$('fdone').focus({preventScroll:true});else if(phone())$('fbtn').focus({preventScroll:true})}
@@ -192,7 +193,7 @@ async function unlock(key){
   if(!r.ok||!Array.isArray(j))throw Error(j&&j.message==='bad link'?'That key did not work.':'Could not reach the list. Try again.');
   const byW={},byP={};D.forEach(c=>{if(c.w)byW[c.w]=c;for(const p of[c.p,...c.L.map(l=>l.p)])digits(p).forEach(x=>byP[x]=c)});
   W=j.map(r=>({...r,ll:r.lat!=null&&r.lng!=null?[+r.lng,+r.lat]:null,hit:byW[site(r.site)]||digits(r.contact).map(x=>byP[x]).find(Boolean)||null,h:[r.site,r.name,r.city,r.state,r.contact,r.notes,r.grp].join(' ').toLowerCase()}));
-  const o='RHWNIC';W.sort((a,b)=>o.indexOf(a.rating)-o.indexOf(b.rating)||(b.points||0)-(a.points||0)||a.site.localeCompare(b.site));mem.set(key);$('lookout').hidden=false;badge();
+  const o='RHWNIC';W.sort((a,b)=>o.indexOf(a.rating)-o.indexOf(b.rating)||(b.points||0)-(a.points||0)||a.site.localeCompare(b.site));mem.set(key);$('lookout').hidden=$('traf').hidden=false;badge();
 }
 function wfilter(){const q=S.q.toLowerCase().split(/\s+/).filter(Boolean);WH=W.filter(r=>won.has(r.rating)&&(!S.st||r.state===NAMES[S.st]||r.state===S.st)&&q.every(w=>r.h.includes(w)))}
 function wpanel(){
@@ -236,13 +237,20 @@ function fit(L,max=9,pad=70){
 const home=ms=>{const{width,height}=size(),v=new WebMercatorViewport({width,height}).fitBounds([[-124,25],[-68,50]],{padding:14});fly({longitude:-95.6,latitude:vs.pitch?37.6:38.6,zoom:v.zoom-(vs.pitch?.04:0),bearing:vs.pitch?-8:0},ms)};
 const refit=()=>S.c?fit(ring(S.c,S.rad),10,20):S.st&&P.length?fit(P.map(p=>p.ll),8):home();
 
+function profile(c){
+  const x={...c.x},ev=c.ev||'';if(/linkedin\.com\/company/.test(ev))x.li??=ev;else if(/instagram\.com/.test(ev))x.ig??=ev;else if(/facebook\.com/.test(ev)&&!/marketplace/.test(ev))x.fb??=ev;
+  const e=encodeURIComponent,where=[c.c,c.s].filter(Boolean).join(', '),a=(h,l,k)=>`<a href="${esc(h)}" data-k="${k}" target="_blank" rel="noopener noreferrer">${l}</a>`,ok=u=>/^https:\/\/([a-z]+\.)?(linkedin|facebook|instagram)\.com\//.test(u||'');
+  const real=[[x.li,'💼 LinkedIn'],[x.fb,'👍 Facebook'],[x.ig,'📸 Instagram']].filter(y=>ok(y[0])).map(y=>a(y[0],y[1],'profile')).join('');
+  const look=[a('https://www.google.com/search?q='+e(`${c.n} ${where} reviews`),'⭐ Google reviews','reviews'),a(`https://www.bbb.org/search?find_text=${e(c.n)}${where?'&find_loc='+e(where):''}`,'🛡️ BBB','reviews'),ok(x.li)?'':a('https://www.linkedin.com/search/results/companies/?keywords='+e(c.n),'💼 LinkedIn','profile'),ok(x.fb)?'':a('https://www.facebook.com/search/pages/?q='+e(c.n),'👍 Facebook','profile')].join('');
+  return `<section class="pf">${real?`<h2>Their pages</h2><div class="go">${real}</div>`:''}<h2>Look them up</h2><div class="go">${look}</div><p class="note">These open a search for the company name, so check that the result is the right company.</p></section>`}
 function open(id,move=true){stopTour();
-  const c=D.find(c=>c.id===id);if(!c)return;S.sel=c;const w=/^[a-z0-9.-]+$/i.test(c.w||'')?c.w:'',o=c.G[0],n=o&&within(o.ll,50,D.filter(x=>x!==c)),el=$('card');
+  const c=D.find(c=>c.id===id);if(!c)return;S.sel=c;track('company',c.n);const w=/^[a-z0-9.-]+$/i.test(c.w||'')?c.w:'',o=c.G[0],n=o&&within(o.ll,50,D.filter(x=>x!==c)),el=$('card');
   const gm=l=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([c.n,l.a,l.c,l.s,l.z].filter(Boolean).join(' '));
   el.style.setProperty('--c',`var(--${c.t})`);
   el.innerHTML=`<header><button id="back">Back</button><h2 tabindex="-1" id="ct">${esc(c.n)}</h2><p>${T1[c.t]}${c.k&&c.t!=='M'?', also modifies containers':''}</p></header>
   <div class="go">${c.p?`<a href="tel:${esc(c.p.replace(/[^\d+]/g,''))}">${esc(c.p)}</a>`:''}${w?`<a href="https://${esc(w)}" target="_blank" rel="noopener noreferrer">${esc(w)}</a>`:''}<button id="copy">Copy link</button>${mem.get()?'<button id="off">Take off the map</button>':''}</div>
   ${c.f?`<p class="fl">${esc(c.f)}</p>`:''}
+  ${profile(c)}
   ${n?`<section><h2>Also within 50 miles of ${esc(o.c)}</h2><div class="near">${['S','B','D','M'].map(t=>`<div style="--c:var(--${t})"><b>${n[t]}</b><span>${{S:'sellers',B:'modular',D:'depots',M:'modifiers'}[t]}</span></div>`).join('')}</div></section>`:''}
   <section><h2>${c.L.length>1?`${c.L.length} listed addresses`:'Address'}</h2><ul class="locs">${c.L.map(l=>`<li>${esc(l.a||'Street address not listed')}<br>${esc(place(l))} ${esc(l.z)}<br>${l.p&&l.p!==c.p?esc(l.p)+' · ':''}<a href="${esc(gm(l))}" target="_blank" rel="noopener noreferrer">Google Maps</a></li>`).join('')||`<li>${c.s?esc(NAMES[c.s]||c.s)+'. No address listed':'Not listed. Check the website'}</li>`}</ul>
   ${/^https?:\/\/[^/]/i.test(c.ev||'')?`<h2>${c.k?'Why we say they modify':'Where we found them'}</h2><p style="margin:0"><a href="${esc(c.ev)}" target="_blank" rel="noopener noreferrer">${/npsa/.test(c.ev)?'NPSA listing mentions modification':esc(new URL(c.ev).hostname.replace('www.',''))}</a></p>`:''}
@@ -264,18 +272,18 @@ function tip({object:o,layer}){
   if(!o||!layer)return null;if(layer.id==='wd')return{html:`<b>${esc(o.site)}</b>${esc(RN[o.rating]||'')}`,className:'tip',style:{background:K.tip[0],color:K.tip[1],padding:'9px 13px',font:'500 16px/1.35 Barlow,sans-serif'}};const c=o.c,h=layer.id==='ports'?`<b>${esc(o.n)}</b>${fmt(o.teu)} TEU in 2025`:layer.id==='rail'?`<b>${esc(o.n)}</b>${esc(o.r)}`:layer.id==='gaps'?`<b>${esc(o.m.n)}, ${esc(o.m.s)}</b>${o.n.S} sellers, ${o.n.D} depots, ${o.n.M} modifiers`:c&&c.n?`<b>${esc(c.n)}</b>${T1[c.t]}<br>${esc(place(o.l))}`:'';
   return h?{html:h,className:'tip',style:{background:K.tip[0],color:K.tip[1],padding:'9px 13px',font:'500 16px/1.35 Barlow,sans-serif',maxWidth:'260px'}}:null;
 }
-function mode(m){stopTour();const was=S.mode;lane=null;S.mode=m;spot=null;spot0=now();since=spot0;if(m==='flow'){S.c=null;S.bad=false;$('near').value=''}document.body.classList.toggle('flowing',m==='flow');shut();wsel=null;$('card').hidden=true;shown=80;if(m==='watch'){S.c=null;S.bad=false;$('near').value=''}document.body.classList.toggle('watching',m==='watch');filter();if(m==='gaps')drop=calm?null:{t:now(),ms:1700,fall:false};document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));slide();
+function mode(m){stopTour();if(m!==S.mode&&VN[m])track('view',m);const was=S.mode;lane=null;S.mode=m;spot=null;spot0=now();since=spot0;if(m==='flow'){S.c=null;S.bad=false;$('near').value=''}document.body.classList.toggle('flowing',m==='flow');shut();wsel=null;$('card').hidden=true;shown=80;if(m==='watch'){S.c=null;S.bad=false;$('near').value=''}document.body.classList.toggle('watching',m==='watch');filter();if(m==='gaps')drop=calm?null:{t:now(),ms:1700,fall:false};document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));slide();
   if(was==='flow'&&m!=='flow'&&m!=='watch')setTimeout(()=>S.mode===m&&home(),950);
   const flat=m==='points'||m==='watch';$('tilt').textContent=flat?'2D':'3D';panel();$('list').scrollTop=0;fly({pitch:flat?0:48,bearing:flat?0:-8},900)}
 
 function slide(){const b=document.querySelector('#modes [aria-pressed=true]'),i=$('ink');if(b&&!b.hidden){$('modes').scrollTo({left:b.offsetLeft-60,behavior:calm?'auto':'smooth'});i.style.width=b.offsetWidth+'px';i.style.transform=`translateX(${b.offsetLeft}px)`}}
 /* Tour: fly the busiest metros one by one */
 let stops=[],ti=0,tt0;
-function stopTour(){if(!tour)return;clearTimeout(tour);tour=0;$('tour').textContent='Play tour';$('tour').setAttribute('aria-pressed',false);$('cap').classList.remove('show');panel()}
+function stopTour(){if(!tour)return;clearTimeout(tour);tour=0;$('tour').textContent='▶️ Play tour';$('tour').setAttribute('aria-pressed',false);$('cap').classList.remove('show');panel()}
 function playTour(){
   if(tour)return stopTour(),home();if(S.mode!=='stacks')mode('stacks');shut();Object.assign(S,{st:'',c:null,q:'',src:'',bad:false,types:new Set(ORDER)});for(const i of['q','near','state','src'])$(i).value='';filter();
   if(!stops.length){const c=M.map(m=>({m,n:within(m.ll,GAPR)})).sort((a,b)=>b.n.all-a.n.all);for(let s of c)if(stops.length<8&&!stops.some(x=>miles(x.m.ll,s.m.ll)<150)){const big=M.find(m=>miles(m.ll,s.m.ll)<75);s=c.find(x=>x.m===big);stops.push(s)}}
-  ti=0;$('tour').textContent='Stop tour';$('tour').setAttribute('aria-pressed',true);
+  ti=0;$('tour').textContent='⏹️ Stop tour';$('tour').setAttribute('aria-pressed',true);
   const go=()=>{if(ti>=stops.length){stopTour();home(2600);return}const s=stops[ti++];
     $('cap').innerHTML=`<b>${esc(s.m.n)}</b><span>${s.n.all} companies within ${GAPR} miles. ${s.n.S} sell or rent, ${s.n.B} build modular, ${s.n.M} modify containers.</span>`;$('cap').classList.remove('show');void $('cap').offsetWidth;$('cap').classList.add('show');
     fly({longitude:s.m.ll[0],latitude:s.m.ll[1]-.12,zoom:7.7,pitch:58,bearing:ti%2?18:-26},2600);tour=setTimeout(go,calm?4200:5600)};tour=1;go();
@@ -316,7 +324,7 @@ function addForm(){
     m.textContent='Saving';b.disabled=true;who.set(v('ao'));
     try{const P=await spots(),ll=P.z.get(z)?.ll||P.c.get(c.toLowerCase()+'|'+s)||null;if((c||z)&&!ll)throw Error('We could not find that place. Check the ZIP, or the city and state.');
       const slug=n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,100),r=await rpc('add',{p_key:mem.get(),p_who:v('ao'),p_row:{n,t:$('at').value,k:$('ak').checked,w,p:v('ap'),ev,loc:{a:v('aa'),c,s,z,lng:ll?.[0],lat:ll?.[1]},taken:base.map(x=>x.id).filter(i=>i.startsWith(slug))}});
-      put(r);open(r.id)}catch(x){m.textContent=x.message;b.disabled=false;if(/key/.test(x.message)){mem.set('');gate(x.message,addForm)}}};
+      put(r);track('add',r.n);open(r.id)}catch(x){m.textContent=x.message;b.disabled=false;if(/key/.test(x.message)){mem.set('');gate(x.message,addForm)}}};
 }
 function put(r){merge({live:[r]});prep(D.find(c=>c.id===r.id));Object.assign(S,{st:'',c:null,q:'',src:'',bad:false,types:new Set(ORDER)});for(const i of['q','near','state','src'])$(i).value='';changed()}
 async function queue(){
@@ -330,7 +338,56 @@ async function takeOff(id,b){
   if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Press again to take it off';return}
   b.disabled=true;try{const k=mem.get();await sync(k);await rpc('status',{p_key:k,p_who:who.get()||'Team',p_id:id,p_status:'hidden'});D=D.filter(c=>c.id!==id);close();changed()}catch(x){b.disabled=false;b.textContent=x.message}
 }
-async function start(){
+/* Feature requests: anyone can send one, only people with the team key can read them */
+function askForm(){
+  const el=$('card');shut();el.style.setProperty('--c','var(--M)');
+  el.innerHTML=`<header><button id="back">Back</button><h2 tabindex="-1" id="ct">Request a feature</h2><p>What would make this map more useful to you?</p></header>
+  <form id="rf" class="kf"><label class="f"><span>Your idea</span><textarea id="rt" rows="5" maxlength="1000" required></textarea></label><label class="f"><span>Your name (optional)</span><input id="rn" autocomplete="off" maxlength="60"></label><button class="btn go1">Send it</button><p role="alert" id="km"></p></form><div id="asks"></div>`;
+  el.hidden=false;el.scrollTop=0;$('rn').value=who.get();$('back').onclick=()=>{el.hidden=true};$('ct').focus({preventScroll:true});asks();
+  $('rf').onsubmit=async e=>{e.preventDefault();const b=el.querySelector('.go1'),m=$('km');b.disabled=true;m.textContent='Sending';try{await rpc('request',{p_text:$('rt').value,p_who:$('rn').value.trim()});$('rt').value='';m.textContent='🎉 Got it, thank you!';track('request');asks()}catch(x){m.textContent=x.message}b.disabled=false};
+}
+async function asks(){
+  const k=mem.get();if(!k)return;let r;try{r=await rpc('requests',{p_key:k})}catch{return}const q=$('asks');if(!q)return;
+  q.innerHTML=r.length?`<h2>${r.length} open ${r.length===1?'request':'requests'}</h2>${r.map(x=>`<div class="rv"><p>${esc(x.body)}</p><small>${esc([x.who,new Date(x.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})].filter(Boolean).join(' · '))}</small><button class="btn" data-id="${+x.id}">Mark done</button></div>`).join('')}`:'';
+  q.onclick=async e=>{const b=e.target.closest('[data-id]');if(!b)return;b.disabled=true;try{await rpc('request_done',{p_key:k,p_id:+b.dataset.id});asks()}catch(x){b.disabled=false;b.textContent='Try again'}};
+}
+/* One short welcome on the first visit */
+function hello(){
+  let seen='';try{seen=localStorage.getItem('cm_hi')}catch{}if(seen||location.hash.length>1)return;const d=$('hi');
+  d.innerHTML=`<h2 id="hih">👋 Welcome to Conex Map</h2><p>See who sells, builds, stores and modifies containers across the US and Canada.</p><ul><li><span>🔎</span>Search a company, city or state</li><li><span>📍</span>Type a ZIP to see who is nearby</li><li><span>📦</span>Pick any box to see who it is</li><li><span>🚢</span>Open Movement to see how containers travel</li></ul><button class="btn go1" id="hio">Explore the map</button>`;
+  const bye=()=>{d.close();try{localStorage.setItem('cm_hi','1')}catch{}};d.onclose=()=>{try{localStorage.setItem('cm_hi','1')}catch{}};d.onclick=e=>{if(e.target===d)bye()};d.showModal();$('hio').onclick=bye}
+/* Visit counts: no cookies and no IP address. A random id lasts until the tab closes */
+let TQ=[],TV=null,TS='',tt9=0;
+const quiet=navigator.webdriver&&!window.cmTest||navigator.doNotTrack==='1';
+function track(k,v=''){if(quiet||!TS)return;v=String(v).trim().slice(0,120);if(/@|\d{7,}/.test(v.replace(/[ ().-]/g,'')))return;TQ.push({k,v});clearTimeout(tt9);tt9=setTimeout(flush,3000)}
+function flush(){if(!TS||!TV&&!TQ.length)return;const body={p_sid:TS,p_visit:TV,p_events:TQ.splice(0,40)};TV=null;fetch(RPC+'log',{method:'POST',keepalive:true,headers:{apikey:PUB,'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{})}
+function visit(){
+  if(quiet)return;const u=new URL(location.href),q=u.searchParams,g=n=>(q.get(n)||'').trim();let old='',ret=false;
+  try{old=sessionStorage.getItem('cm_sid')||'';ret=localStorage.getItem('cm_seen')==='1';localStorage.setItem('cm_seen','1')}catch{}
+  TS=old||(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16)));
+  try{sessionStorage.setItem('cm_sid',TS)}catch{}
+  let ref='';try{ref=new URL(document.referrer).hostname.replace(/^(www|m|l|lm)\./,'');if(ref===location.hostname)ref='';ref=ref==='lnkd.in'?'linkedin':ref==='t.co'?'x':ref.replace(/^(linkedin|facebook|instagram|google|bing|youtube|tiktok|x)\.com$/,'$1')}catch{}
+  const touch=matchMedia('(pointer:coarse)').matches,w=Math.min(screen.width,screen.height);
+  if(!old)TV={source:g('from')||g('utm_source')||(q.has('fbclid')?'facebook':q.has('gclid')?'google ads':''),ref,campaign:g('utm_campaign'),device:!touch?'Computer':w<600?'Phone':'Tablet',ret,team:!!mem.get()||/^#(k=|lookout)/.test(location.hash)};
+  for(const n of['from','utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid'])q.delete(n);if(u.href!==location.href)history.replaceState(null,'',u.pathname+u.search+u.hash);
+  setTimeout(flush,1200);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+  document.addEventListener('click',e=>{const l=e.target.closest('#card a[href]');if(l&&S.sel)track(l.dataset.k?l.dataset.k:l.protocol==='tel:'?'phone':/google\./.test(l.hostname)?'maps':'website',S.sel.n)},true);
+}
+const VN={stacks:'Stacks',points:'Points',nets:'Networks',flow:'Movement',gaps:'Gaps'},RG=new Intl.DisplayNames(['en'],{type:'region'});
+function traffic(days=30,team=false){
+  const k=mem.get();if(!k)return;const el=$('card');shut();el.style.setProperty('--c','var(--M)');
+  el.innerHTML=`<header><button id="back">Back</button><h2 tabindex="-1" id="ct">Traffic</h2><p>Only people with the team link see this</p></header><section><div class="row tr">${[7,30,90].map(d=>`<button class="btn" data-d="${d}" aria-pressed="${d===days}">${d} days</button>`).join('')}</div><label class="ck"><input type="checkbox" id="tm" ${team?'checked':''}> Count our own team</label><div id="td" aria-live="polite">Loading</div></section>`;
+  el.hidden=false;el.scrollTop=0;$('back').onclick=()=>{el.hidden=true};$('ct').focus({preventScroll:true});el.querySelector('.tr').onclick=e=>{const b=e.target.closest('[data-d]');if(b)traffic(+b.dataset.d,team)};$('tm').onchange=e=>traffic(days,e.target.checked);
+  const box=$('td');rpc('traffic',{p_key:k,p_days:days,p_team:team}).then(t=>{
+    const pc=n=>t.visits?Math.round(n/t.visits*100)+'%':'0%',mx=Math.max(1,...t.days.map(d=>d.n)),day=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+    const list=(h,r,f=x=>x)=>r.length?`<h2>${h}</h2>${r.map(x=>`<p class="tb"><span>${esc(f(x.l))}</span><b>${fmt(x.n)}</b><i style="width:${x.n/r[0].n*100}%"></i></p>`).join('')}`:'';
+    const ac={website:'🌐 Website visits',phone:'📞 Phone taps',profile:'💼 LinkedIn and social clicks',reviews:'⭐ Review lookups',maps:'🗺️ Google Maps opens',download:'⬇️ List downloads',tour:'▶️ Tours played',request:'💡 Feature requests',add:'➕ Companies added'},A=Object.entries(ac).filter(([x])=>t.actions[x]).map(([x,l])=>({l,n:t.actions[x]})).sort((x,y)=>y.n-x.n);
+    box.innerHTML=!t.visits?'<p>No visits counted yet for these dates.</p>':`<div class="near tn"><div><b>${fmt(t.visits)}</b><span>visits</span></div><div><b>${pc(t.engaged)}</b><span>clicked or searched</span></div><div><b>${pc(t.returning)}</b><span>came back</span></div></div>
+    <h2>Visits by day</h2><div class="dy" role="img" aria-label="Visits by day, busiest day ${mx}">${t.days.map(d=>`<i style="height:${d.n/mx*100}%" title="${day(d.d)}: ${d.n}"></i>`).join('')}</div><p class="dl"><span>${day(t.days[0].d)}</span><span>Today</span></p>
+    ${list('Where they came from',t.sources)}${list('Campaigns',t.campaigns)}${list('Companies they opened',t.companies)}${list('What they searched',t.searches)}${list('What they did',A)}${list('Views they used',t.views,x=>VN[x]||x)}${list('Countries',t.countries,x=>{try{return/^[a-z]{2}$/i.test(x)&&!/^(xx|t1)$/i.test(x)?RG.of(x.toUpperCase()):'Unknown'}catch{return x}})}${list('Devices',t.devices)}
+    <p class="note">To see which post or email sends people, add a tag to the link you share, like conexmap.com/?from=linkedin</p>`}).catch(x=>{box.textContent=x.message});
+}
+async function start(){visit();
   const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r.json()};
   const changes=rpc('changes',{}).catch(()=>null);let data;[data,geo]=await Promise.all([get('/data.json'),get('/geo.json')]);
   D=data.companies;Z=data.zip3;M=data.metros;const BIG=new Set(['Los Angeles','Phoenix','Denver','Dallas','Houston','San Antonio','Atlanta','Miami','Chicago','New York','Toronto','Calgary','Seattle','Minneapolis','Kansas City','Charlotte','Salt Lake City','New Orleans']);M.forEach(m=>{m.big=BIG.has(m.n);if(m.n==='New South Memphis')m.n='Memphis'});M=M.filter(m=>m.n!=='Meads');
@@ -349,13 +406,14 @@ async function start(){
       onViewStateChange:({viewState:v})=>{vs={longitude:v.longitude,latitude:v.latitude,zoom:v.zoom,pitch:v.pitch,bearing:v.bearing,minZoom:2.4,maxZoom:13,maxPitch:65};const z=Math.min(11,Math.max(2,Math.round(v.zoom*2)/2));if(z!==level)draw()},
       onClick:i=>{stopTour();if(S.mode==='flow'){if(i.object&&/^(ports|rail)$/.test(i.layer.id))pickLane(i.object);return}if(i.object){if(i.layer.id==='wd')return wopen(i.object.id,false);if(i.layer.id==='gaps')return area(i.object.m.ll,i.object.m.n);if(i.object.c)return open(i.object.c.id,false)}
         if(S.mode==='watch')return;if(i.coordinate){const near=M.map(m=>[miles(i.coordinate,m.ll),m]).sort((a,b)=>a[0]-b[0])[0];$('near').value='';area(i.coordinate.slice(0,2),near[0]<15?near[1].n:near[0]<400?`a point ${Math.round(near[0]/5)*5} miles from ${near[1].n}`:'this point')}}});
-    home(2400);rain();first=false;slide();
+    home(2400);rain();first=false;slide();setTimeout(hello,calm?300:2600);
     let rz;new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(!S.sel&&!S.c&&!S.st)home(300)},200)}).observe($('map'));
   }catch(e){$('cap').innerHTML='<b>The 3D map needs a newer browser</b><span>Search, filters and the list still work.</span>';dk=null;first=false;count()}
-  if(mem.get()){$('lookout').hidden=false;badge()}
+  if(mem.get()){$('lookout').hidden=$('traf').hidden=false;badge()}
   const hash=()=>{const id=decodeURIComponent(location.hash.slice(1)),k=id.match(/^k=([\w-]{20,})$/);if(k){mem.set(k[1]);history.replaceState(null,'',location.pathname);return lookout()}if(id==='lookout'){history.replaceState(null,'',location.pathname);return lookout()}if(id&&id!==S.sel?.id)open(id)};hash();addEventListener('hashchange',hash);
 }
 let deb;const later=(f,ms)=>{clearTimeout(deb);deb=setTimeout(f,ms)};
+let qt;$('q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{const v=e.target.value.trim();if(v.length>2&&S.mode!=='watch')track('search',v)},1600)});$('near').addEventListener('change',e=>{if(e.target.value.trim())track('near',e.target.value)});
 $('q').oninput=e=>later(()=>{S.q=e.target.value.trim();shut();if(S.mode==='gaps'||S.mode==='flow')mode('stacks');filter()},130);
 $('near').oninput=e=>later(()=>{const r=findNear(e.target.value);S.bad=r===undefined;S.c=r?r.ll:null;S.cn=r?r.n:'';if(S.c)sweep=now();shut();filter();if(!S.bad)refit()},400);
 $('state').onchange=e=>{S.st=e.target.value;shut();filter();refit()};
@@ -365,17 +423,17 @@ $('types').onclick=e=>{const b=e.target.closest('.ty');if(!b)return;const t=b.da
   if(S.types.size===5)S.types=new Set([t]);else{S.types.has(t)?S.types.delete(t):S.types.add(t);if(!S.types.size)S.types=new Set(ORDER)}shut();filter();document.querySelector(`.ty[data-t="${t}"]`).focus()};
 $('bars').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.st=S.st===b.dataset.s?'':b.dataset.s;$('state').value=S.st;shut();filter();refit()};
 $('clear').onclick=()=>{Object.assign(S,{types:new Set(ORDER),st:'',q:'',src:'',c:null,bad:false});for(const i of['q','near','state','src'])$(i).value='';shut();filter();home()};
-$('scam').onclick=()=>{sheet(false);lookout()};$('add').onclick=()=>{shut();addForm()};$('fbtn').onclick=()=>sheet(true);$('fdone').onclick=()=>{sheet(false);toMap()};
+$('traf').onclick=()=>{sheet(false);if(S.mode==='watch')mode('stacks');traffic()};$('ask').onclick=()=>{sheet(false);if(S.mode==='watch')mode('stacks');askForm()};$('scam').onclick=()=>{sheet(false);lookout()};$('add').onclick=()=>{shut();addForm()};$('fbtn').onclick=()=>sheet(true);$('fdone').onclick=()=>{sheet(false);toMap()};
 $('theme').onclick=()=>skin(document.documentElement.dataset.theme==='dark'?'light':'dark',true);skin(document.documentElement.dataset.theme||'light');
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{let v='';try{v=localStorage.getItem('cm_theme')}catch{}if(!v)skin(e.matches?'dark':'light')});addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('filters'))sheet(false)});
-$('csv').onclick=csv;
+$('csv').addEventListener('click',()=>track('download'));$('csv').onclick=csv;
 $('rh').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=b.dataset.r;won.has(r)?won.delete(r):won.add(r);wpanel();draw();document.querySelector(`[data-r="${r}"]`).focus()};
 let taps=0,tt;$('brand').onclick=()=>{clearTimeout(tt);tt=setTimeout(()=>taps=0,1600);if(++taps===3){taps=0;lookout()}};
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.m==='watch'?lookout():mode(b.dataset.m)};
 $('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id!=='more')toMap();if(b.id==='more'){shown+=80;const y=$('list').scrollTop;panel();$('list').scrollTop=y}else if(b.dataset.w)wopen(b.dataset.w);else if(b.dataset.p)pickLane(PORTS[b.dataset.p]);else if(b.dataset.l)pickLane(LANES[b.dataset.l]);else if(b.dataset.g){const m=gaps[b.dataset.g].m;S.c=null;fly({longitude:m.ll[0],latitude:m.ll[1],zoom:6},1200)}else open(b.dataset.id)};
 $('zin').onclick=()=>fly({zoom:Math.min(13,vs.zoom+1)},350);$('zout').onclick=()=>fly({zoom:Math.max(2.4,vs.zoom-1)},350);
 $('tilt').onclick=()=>{const f=vs.pitch>5;$('tilt').textContent=f?'2D':'3D';fly({pitch:f?0:48,bearing:f?0:-8},600)};
-$('home').onclick=()=>{stopTour();home()};$('tour').onclick=playTour;for(const t of['pointerdown','click'])for(const e of document.querySelectorAll('.tour,.ctl,.scan'))e.addEventListener(t,v=>v.stopPropagation());
+$('home').onclick=()=>{stopTour();home()};$('tour').onclick=()=>{if(!tour)track('tour');playTour()};for(const t of['pointerdown','click'])for(const e of document.querySelectorAll('.tour,.ctl,.scan'))e.addEventListener(t,v=>v.stopPropagation());
 document.addEventListener('input',()=>stopTour());document.addEventListener('click',e=>{if(e.target.closest('[data-t],#clear,#dock,.dock'))stopTour()},true);addEventListener('resize',slide);
 $('map').addEventListener('pointerdown',e=>{if(e.target.tagName==='CANVAS')stopTour()});$('map').addEventListener('wheel',()=>stopTour(),{passive:true});
 addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}if(e.key==='Escape'){if(S.sel)close();else if(!$('card').hidden)$('back')?.click()}});

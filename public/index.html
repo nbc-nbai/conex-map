@@ -16,9 +16,9 @@
     <div class="find"><label class="sr" for="q">Search companies</label><input id="q" type="search" placeholder="Search company, city, state or website" autocomplete="off"><kbd>/</kbd></div>
     <button class="fbtn" id="fbtn" aria-expanded="false">Filters</button>
     <nav class="modes" id="modes" aria-label="Map view"><i id="ink"></i>
-      <button data-m="stacks" aria-pressed="true">Stacks</button><button data-m="points" aria-pressed="false">Points</button><button data-m="nets" aria-pressed="false">Networks</button><button data-m="flow" aria-pressed="false">Movement</button><button data-m="gaps" aria-pressed="false">Gaps</button><button data-m="watch" id="lookout" aria-pressed="false" hidden>Scam list</button>
+      <button data-m="stacks" aria-pressed="true"><span class="em" aria-hidden="true">📦</span>Stacks</button><button data-m="points" aria-pressed="false"><span class="em" aria-hidden="true">📍</span>Points</button><button data-m="nets" aria-pressed="false"><span class="em" aria-hidden="true">🕸️</span>Networks</button><button data-m="flow" aria-pressed="false"><span class="em" aria-hidden="true">🚢</span>Movement</button><button data-m="gaps" aria-pressed="false"><span class="em" aria-hidden="true">🎯</span>Gaps</button><button data-m="watch" id="lookout" aria-pressed="false" hidden><span class="em" aria-hidden="true">🚩</span>Scam list</button>
     </nav>
-    <button class="theme" id="theme">Dark</button>
+    <button class="theme" id="theme">🌙 Dark</button>
   </header>
   <aside class="left" aria-label="Filters">
     <dl class="big" id="big"></dl>
@@ -30,15 +30,18 @@
     <label class="f"><span>Within</span><select id="rad"><option value="50">50 mi</option><option value="100" selected>100 mi</option><option value="250">250 mi</option></select></label></div>
     <label class="f"><span>Source</span><select id="src"><option value="">Any</option><option value="2+">In 2+ sources</option></select></label>
     <div class="row"><button class="btn" id="clear">Clear</button><button class="btn" id="csv">Download</button></div>
+    <button class="btn ask" id="ask">💡 Request a feature</button>
+    <button class="link" id="traf" hidden>📈 Traffic</button>
+    <button class="link" id="scam">🚩 Scam list</button>
     <p class="note">Built from directories, not checked company by company. Positions are by ZIP or city. “Modify containers” means a company site or trade listing says so. More probably do.</p>
+    <p class="note">We count visits, searches and clicks to improve the map. No cookies, and we do not store your IP address.</p>
     <p class="note" id="upd"></p>
-    <button class="link" id="scam">Scam list</button>
     <button class="fdone" id="fdone">Show companies</button>
   </aside>
   <main class="map" id="map">
     <p class="cap" id="cap" aria-live="polite"><b>Loading the map</b></p>
     <div class="ctl"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="tilt" aria-label="Switch between 3D and flat">3D</button><button id="home" aria-label="Show everything">All</button></div>
-    <button class="tour" id="tour" aria-pressed="false">Play tour</button>
+    <button class="tour" id="tour" aria-pressed="false">▶️ Play tour</button>
     <div class="scan" id="scan" hidden></div>
   </main>
   <section class="dock" aria-label="Companies by state">
@@ -49,6 +52,7 @@
     <article class="card" id="card" hidden></article>
   </section>
 </div>
+<dialog class="hi" id="hi" aria-labelledby="hih"></dialog>
 <script src="/vendor/deck-9.1.14.min.js"></script>
 <script src="/app.js"></script>
 </body>
